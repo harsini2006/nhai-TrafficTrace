@@ -1,4 +1,4 @@
-# TrafficTrace — Highway DPR Traffic Evidence, Uncertainty & Accountability Platform
+# TrafficTrace — Highway DPR Traffic Evidence, Uncertainty & Accountability Platform https://nhai-traffic-trace.vercel.app/
 
 TrafficTrace independently validates the evidence behind traffic assumptions in highway Detailed Project Reports (DPRs). Instead of merely reading final predicted traffic figures, it audits how those figures were obtained, turns every gap into a numbered finding with a named owner and deadline, verifies fixes on the ground, keeps solvers separate from closers, and blocks approval and payment milestones while critical findings remain open.
 
