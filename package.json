@@ -1,0 +1,10 @@
+{
+  "name": "traffictrace",
+  "version": "1.0.0",
+  "description": "TrafficTrace — Highway DPR Traffic Evidence Audit, Uncertainty & Accountability Platform",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

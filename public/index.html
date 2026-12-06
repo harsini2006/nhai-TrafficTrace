@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrafficTrace — Highway DPR Traffic Evidence & Accountability System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Executive Command Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark">TT</div>
+        <div>
+          <div class="brand-title">TrafficTrace <span class="brand-tag">DPR Audit &amp; Accountability</span></div>
+          <div class="brand-sub">Evidence-to-Forecast Validation • IRC 2026 Draft Thresholds (Placeholders)</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group">
+          <label for="project-select">DPR Corridor</label>
+          <select id="project-select"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="role-select">Active Role (Separation of Duties)</label>
+          <select id="role-select"></select>
+        </div>
+
+        <button id="btn-new-project" class="btn btn-secondary btn-sm">+ New DPR Audit</button>
+        <button id="btn-reset-demo" class="btn btn-ghost btn-sm" title="Reset sample projects to initial state">Reset Demo</button>
+      </div>
+    </header>
+
+    <!-- 4-Stage Pipeline & Live Gate Status Strip -->
+    <section id="pipeline-strip" class="pipeline-strip"></section>
+
+    <!-- Main Workspace Layout -->
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main id="main-content" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+  <!-- Toast Container -->
+  <div id="toast-root" class="toast-root"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
