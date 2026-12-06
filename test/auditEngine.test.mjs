@@ -114,3 +114,45 @@ test('Module 9 & 10: Evidence Report SHA-256 lock and Cross-Project Pattern Repo
   assert.equal(gatePort.paymentHold, false);
   assert.equal(gatePort.approvalStatusLabel, 'APPROVED & SIGNED OFF');
 });
+
+test('Vercel serverless handler (api/index.mjs) handles /api/state and /api/config without crashing', async () => {
+  const prevVercel = process.env.VERCEL;
+  process.env.VERCEL = '1';
+  const { default: handler } = await import('../api/index.mjs');
+
+  const callHandler = (method, url, body = null) =>
+    new Promise((resolve) => {
+      const req = {
+        method,
+        url,
+        headers: { host: 'nhai-traffictrace.vercel.app' },
+        body,
+        on() {}
+      };
+      let status = 200;
+      let raw = '';
+      const res = {
+        writeHead(code) { status = code; },
+        end(chunk) {
+          raw += chunk || '';
+          resolve({ status, body: raw ? JSON.parse(raw) : null });
+        }
+      };
+      handler(req, res);
+    });
+
+  const stateRes = await callHandler('GET', '/api/state');
+  assert.equal(stateRes.status, 200);
+  assert.equal(stateRes.body.projects.length, 5);
+
+  const rewrittenRes = await callHandler('GET', '/api/index.mjs?__tt_path=state');
+  assert.equal(rewrittenRes.status, 200);
+  assert.equal(rewrittenRes.body.projects.length, 5);
+
+  const cfgRes = await callHandler('POST', '/api/config', { surveyMinDays: 10 });
+  assert.equal(cfgRes.status, 200);
+  assert.equal(cfgRes.body.state.config.surveyMinDays, 10);
+
+  if (prevVercel === undefined) delete process.env.VERCEL;
+  else process.env.VERCEL = prevVercel;
+});

@@ -39,8 +39,9 @@ export function escalationBadge(escObj) {
 
 export function placeholderDisclaimer(config) {
   return `
-    <div class="notice notice-warn">
-      <div><strong>IRC 2026 &amp; Contract Threshold Notice:</strong> ${esc(config.thresholdStatus)}. Escalation timelines, variance flags (${config.reconciliationVarianceWarnPct}% / ${config.reconciliationVarianceFailPct}%), and enforcement gates can be calibrated once final clauses are verified.</div>
+    <div class="notice notice-warn" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;"><strong>IRC 2026 &amp; Contract Threshold Notice:</strong> ${esc(config.thresholdStatus)}. Escalation timelines, variance flags (${config.reconciliationVarianceWarnPct}% / ${config.reconciliationVarianceFailPct}%), and enforcement gates can be calibrated once final clauses are verified.</div>
+      <button class="btn btn-outline btn-sm no-print" data-action="open-config-modal">Calibrate Placeholders</button>
     </div>
   `;
 }

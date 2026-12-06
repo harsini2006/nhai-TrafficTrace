@@ -580,6 +580,85 @@ function showEvidenceCardModal(project, cardId = null) {
   );
 }
 
+function showConfigModal() {
+  const c = appState.config;
+  openModal(
+    'Calibrate IRC 2026 & NHAI Placeholder Thresholds',
+    `
+      <div class="notice notice-warn"><div>${esc(c.thresholdStatus)}. Adjust thresholds below to simulate how audit flags and escalations react once final IRC 2026 clauses are adopted.</div></div>
+      <div class="form-grid">
+        <div class="field"><label>Minimum Survey Days</label><input type="number" name="surveyMinDays" value="${c.surveyMinDays}" min="1" max="30" required /></div>
+        <div class="field"><label>Reconciliation Warn Variance (%)</label><input type="number" step="0.5" name="reconciliationVarianceWarnPct" value="${c.reconciliationVarianceWarnPct}" required /></div>
+        <div class="field"><label>Reconciliation Fail Variance (%)</label><input type="number" step="0.5" name="reconciliationVarianceFailPct" value="${c.reconciliationVarianceFailPct}" required /></div>
+        <div class="field"><label>Seasonal Factor Min</label><input type="number" step="0.01" name="seasonalFactorMin" value="${c.seasonalFactorMin}" required /></div>
+        <div class="field"><label>Seasonal Factor Max</label><input type="number" step="0.01" name="seasonalFactorMax" value="${c.seasonalFactorMax}" required /></div>
+        <div class="field"><label>Tier 1 Escalation (Days Overdue)</label><input type="number" name="tier1DaysOverdue" value="${c.escalationRules.tier1DaysOverdue}" required /></div>
+        <div class="field"><label>Tier 2 Escalation (Days Overdue)</label><input type="number" name="tier2DaysOverdue" value="${c.escalationRules.tier2DaysOverdue}" required /></div>
+        <div class="field"><label>Tier 3 Escalation (Days Overdue)</label><input type="number" name="tier3DaysOverdue" value="${c.escalationRules.tier3DaysOverdue}" required /></div>
+      </div>
+    `,
+    async (fd) => {
+      const res = await api('/api/config', 'POST', Object.fromEntries(fd.entries()));
+      appState = res.state;
+      toast('Placeholder thresholds updated and re-evaluated.', 'success');
+      render();
+    }
+  );
+}
+
+function showTraceCardModal(project, cardId) {
+  const card = project.evidenceCards.find((c) => c.id === cardId);
+  if (!card) return;
+  const ev = project.computed.evidenceCards.find((e) => e.id === cardId);
+  const linkedFindings = (project.findings || []).filter((f) => f.linkedFigureId === cardId);
+  const fieldVisits = linkedFindings.filter((f) => f.fieldVerification);
+
+  els.modalRoot.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <h2>End-to-End Lineage Trace — ${esc(card.id)}</h2>
+        <button class="btn btn-outline btn-sm" id="modal-close-btn">Close</button>
+      </div>
+      <div style="font-size:13px;">
+        <div class="notice ${ev?.canEnterForecast ? 'notice-success' : 'notice-danger'}">
+          <div><strong>${esc(card.figureName)} (${esc(card.figureValue)}):</strong> ${esc(ev?.gateLabel || '')}</div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item"><strong>1. Field / Raw Source:</strong> ${esc(card.source || 'MISSING — untraceable to observation')}</div>
+          <div class="timeline-item"><strong>2. Mathematical Transformation:</strong> ${esc(card.transformation || 'MISSING')}</div>
+          <div class="timeline-item"><strong>3. Assumptions:</strong> ${esc(card.assumption || 'MISSING')}</div>
+          <div class="timeline-item"><strong>4. Responsible Owner:</strong> ${esc(card.owner || 'MISSING')}</div>
+          <div class="timeline-item"><strong>5. Linked Findings (${linkedFindings.length}):</strong> ${
+            linkedFindings.length
+              ? linkedFindings.map((f) => `${esc(f.id)} [${esc(f.severity)} — ${esc(f.status)}]`).join('; ')
+              : 'None'
+          }</div>
+          <div class="timeline-item"><strong>6. Independent Field Recounts (${fieldVisits.length}):</strong> ${
+            fieldVisits.length
+              ? fieldVisits.map((f) => `${esc(f.fieldVerification.officerName)} on ${esc(f.fieldVerification.visitDate)} (${esc(f.fieldVerification.verdict)})`).join('; ')
+              : 'No unannounced field visit logged for this card yet.'
+          }</div>
+          <div class="timeline-item"><strong>7. Locked Evidence Reports (${project.evidenceReports.length}):</strong> ${
+            project.evidenceReports.length
+              ? project.evidenceReports.map((r) => `${esc(r.reportNumber)} (${esc(r.version)} — ${esc(r.checkpoint)})`).join('; ')
+              : 'Not yet locked.'
+          }</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="modal-cancel-btn">Done</button>
+      </div>
+    </div>
+  `;
+  els.modalRoot.classList.remove('hidden');
+  const close = () => {
+    els.modalRoot.classList.add('hidden');
+    els.modalRoot.innerHTML = '';
+  };
+  document.getElementById('modal-close-btn').onclick = close;
+  document.getElementById('modal-cancel-btn').onclick = close;
+}
+
 function showNewFindingModal(project) {
   openModal(
     'Log Numbered Audit Finding',
@@ -777,6 +856,10 @@ document.addEventListener('click', async (e) => {
       showEvidenceCardModal(project, null);
     } else if (action === 'edit-card') {
       showEvidenceCardModal(project, id);
+    } else if (action === 'trace-card') {
+      showTraceCardModal(project, id);
+    } else if (action === 'open-config-modal') {
+      showConfigModal();
     } else if (action === 'open-finding-modal') {
       showNewFindingModal(project);
     } else if (action === 'respond-finding') {

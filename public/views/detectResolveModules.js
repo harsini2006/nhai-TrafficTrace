@@ -42,6 +42,7 @@ export function renderEvidenceCards(project) {
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <span class="badge ${ev.canEnterForecast ? 'badge-pass' : 'badge-blocked'}">${esc(ev.gateLabel)}</span>
+              <button class="btn btn-outline btn-sm" data-action="trace-card" data-id="${esc(card.id)}">Trace to Field</button>
               <button class="btn btn-outline btn-sm" data-action="edit-card" data-id="${esc(card.id)}">Edit Card</button>
             </div>
           </div>
